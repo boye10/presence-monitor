@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Employee Presence Monitor</title>
+  <script>
+    let lastActivity = Date.now();
+    let employeeId = null;
+
+    window.onload = () => {
+      employeeId = prompt("Enter your Employee ID:");
+      if (!employeeId) employeeId = "UNKNOWN";
+    };
+
+    function logStatus(status) {
+      fetch("https://script.google.com/macros/s/AKfycbwjIPuzqXhJktz0f_a78fmhdYoSlhO2a9cmTIGPXqVRkJTRsOr1RidpaVwv1bXpiQMXQA/exec", {
+        method: "POST",
+        body: JSON.stringify({ employee_id: employeeId, status: status }),
+        headers: { "Content-Type": "application/json" }
+      }).catch(err => console.log("Error:", err));
+    }
+
+    function checkIdle() {
+      let now = Date.now();
+      let diff = (now - lastActivity) / 1000;
+      if (diff > 300) { // idle > 5 mins
+        logStatus("Idle");
+      } else {
+        logStatus("Active");
+      }
+    }
+
+    document.onmousemove = document.onkeypress = () => {
+      lastActivity = Date.now();
+    };
+
+    setInterval(checkIdle, 60000); // every 1 min
+  </script>
+</head>
+<body>
+  <h2>✅ Presence Monitor Running...</h2>
+  <p>Keep this tab open during your shift. Data is logged securely.</p>
+</body>
+</html>
